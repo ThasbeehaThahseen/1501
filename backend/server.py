@@ -429,6 +429,89 @@ async def delete_review(review_id: str, username: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail="Review not found")
     return {"message": "Review deleted successfully"}
 
+@api_router.post("/reviews/public")
+async def create_public_review(review: PublicReviewCreate):
+    """Create a new review (Public - Customer submission)"""
+    review_dict = review.model_dump()
+    review_obj = Review(
+        **review_dict,
+        rating=5,
+        date=datetime.now().strftime("%B %Y"),
+        location="Customer"
+    )
+    
+    doc = review_obj.model_dump()
+    await db.reviews.insert_one(doc)
+    return {"message": "Thank you for your feedback! Your review has been submitted.", "review": review_obj}
+
+# ==================== FEEDBACK & WHATSAPP ROUTES ====================
+
+@api_router.post("/feedback")
+async def submit_feedback(feedback: FeedbackSubmit):
+    """Submit feedback - sends to WhatsApp"""
+    try:
+        # Format WhatsApp message
+        phone_number = "918072153196"
+        message = f"*FEEDBACK*%0A%0AFrom: {feedback.name}%0A%0AMessage:%0A{feedback.message}"
+        whatsapp_url = f"https://wa.me/{phone_number}?text={message}"
+        
+        # Store feedback in database
+        feedback_doc = {
+            "id": str(uuid.uuid4()),
+            "name": feedback.name,
+            "message": feedback.message,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.feedbacks.insert_one(feedback_doc)
+        
+        return {
+            "message": "Your feedback is valuable. Thank you for your time.",
+            "whatsapp_url": whatsapp_url
+        }
+    except Exception as e:
+        logging.error(f"Feedback submission error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to submit feedback")
+
+@api_router.post("/cart/enquire")
+async def cart_enquiry(enquiry: CartEnquiry):
+    """Send cart enquiry to WhatsApp"""
+    try:
+        phone_number = "918072153196"
+        
+        # Format message with product details
+        message_parts = ["*PRODUCT ENQUIRY*%0A%0A"]
+        
+        for idx, item in enumerate(enquiry.items, 1):
+            message_parts.append(f"*Product {idx}:*%0A")
+            message_parts.append(f"Name: {item.get('name', 'N/A')}%0A")
+            message_parts.append(f"Price: ₹{item.get('price', 0)}%0A")
+            message_parts.append(f"Size: {item.get('selectedSize', 'N/A')}%0A")
+            message_parts.append(f"Color: {item.get('selectedColor', 'N/A')}%0A")
+            if item.get('short_description'):
+                message_parts.append(f"Description: {item.get('short_description')}%0A")
+            message_parts.append("%0A")
+        
+        message_parts.append("Please confirm availability and provide purchase details.")
+        
+        message = "".join(message_parts)
+        whatsapp_url = f"https://wa.me/{phone_number}?text={message}"
+        
+        # Store enquiry in database
+        enquiry_doc = {
+            "id": str(uuid.uuid4()),
+            "items": enquiry.items,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.enquiries.insert_one(enquiry_doc)
+        
+        return {
+            "message": "Enquiry prepared successfully",
+            "whatsapp_url": whatsapp_url
+        }
+    except Exception as e:
+        logging.error(f"Cart enquiry error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to process enquiry")
+
 # ==================== METADATA ROUTES ====================
 
 @api_router.get("/metadata/colors")
