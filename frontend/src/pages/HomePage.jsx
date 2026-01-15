@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Sparkles, Shirt, Layers, Baby, Package } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
+import { NavMenu } from '../components/NavMenu';
 import './HomePage.css';
 import { mockProducts } from '../data/mockData';
 
@@ -13,6 +14,8 @@ export const HomePage = () => {
 
   return (
     <div className="homepage">
+      <NavMenu />
+
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
@@ -25,9 +28,25 @@ export const HomePage = () => {
         </div>
       </section>
 
+      {/* Fresh Arrivals - Moved to top */}
+      <section className="new-arrivals-section">
+        <div className="section-header">
+          <Sparkles className="sparkle-icon" />
+          <h2 className="section-title">Fresh Arrivals</h2>
+          <Sparkles className="sparkle-icon" />
+        </div>
+        <div className="fresh-arrivals-button">
+          <Button onClick={() => navigate('/new-arrivals')} className="category-button" size="lg">
+            <Sparkles size={24} />
+            View Fresh Arrivals
+            <ChevronRight size={20} />
+          </Button>
+        </div>
+      </section>
+
       {/* Gender Selection */}
       <section className="gender-section">
-        <h2 className="section-title">Choose Your Collection</h2>
+        <h2 className="section-title">Shop by Category</h2>
         <div className="gender-grid">
           <Card className="gender-card" onClick={() => navigate('/category/men')}>
             <CardContent className="gender-card-content">
@@ -80,36 +99,6 @@ export const HomePage = () => {
               </Button>
             </CardContent>
           </Card>
-        </div>
-      </section>
-
-      {/* New Arrivals */}
-      <section className="new-arrivals-section">
-        <div className="section-header">
-          <Sparkles className="sparkle-icon" />
-          <h2 className="section-title">Fresh Arrivals</h2>
-          <Sparkles className="sparkle-icon" />
-        </div>
-        <div className="products-grid">
-          {newArrivals.map(product => (
-            <Card key={product.id} className="product-card" onClick={() => navigate(`/product/${product.id}`)}>
-              <div className="product-image-wrapper">
-                <img src={product.image} alt={product.name} className="product-image" />
-                {product.isNewArrival && (
-                  <span className="new-badge">fresh arrivals</span>
-                )}
-              </div>
-              <CardContent className="product-info">
-                <h4 className="product-name">{product.name}</h4>
-                <p className="product-category">{product.category}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        <div className="view-all-container">
-          <Button onClick={() => navigate('/new-arrivals')} className="view-all-btn">
-            View All New Arrivals <ChevronRight size={20} />
-          </Button>
         </div>
       </section>
     </div>
