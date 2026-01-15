@@ -92,6 +92,7 @@ class Product(BaseModel):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
+    short_description: str = ""
     category: str  # men, women, kids, accessories
     subcategory: str  # traditional, shirts, pants, etc.
     gender: Optional[str] = None  # For kids: boy/girl
@@ -101,6 +102,7 @@ class Product(BaseModel):
     primary_color: str
     available_colors: List[str] = []
     sizes: List[str] = []
+    price: float = 0.0
     description: Optional[str] = None
     is_new_arrival: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
