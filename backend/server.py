@@ -110,6 +110,7 @@ class Product(BaseModel):
 
 class ProductCreate(BaseModel):
     name: str
+    short_description: str = ""
     category: str
     subcategory: str
     gender: Optional[str] = None
@@ -118,6 +119,7 @@ class ProductCreate(BaseModel):
     primary_color: str
     available_colors: List[str] = []
     sizes: List[str] = []
+    price: float = 0.0
     description: Optional[str] = None
     is_new_arrival: bool = False
 
