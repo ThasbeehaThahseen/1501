@@ -160,6 +160,17 @@ class ReviewUpdate(BaseModel):
     review: Optional[str] = None
     location: Optional[str] = None
 
+class PublicReviewCreate(BaseModel):
+    name: str
+    review: str
+
+class FeedbackSubmit(BaseModel):
+    name: str
+    message: str
+
+class CartEnquiry(BaseModel):
+    items: List[dict]
+
 # ==================== HELPER FUNCTIONS ====================
 
 def create_access_token(data: dict):
