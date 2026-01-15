@@ -27,6 +27,45 @@
 .page-subtitle {
   font-size: 1.125rem;
   color: #4a5568;
+  margin-bottom: 1.5rem;
+}
+
+.add-review-btn {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.review-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.review-form label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.submit-review-btn {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.loading-state,
+.empty-reviews {
+  text-align: center;
+  padding: 3rem;
+  color: #718096;
 }
 
 .reviews-container {
